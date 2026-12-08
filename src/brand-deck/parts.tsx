@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { Footage } from "@/components/case/Footage";
 import { LabelDivider, LabelStill } from "@/components/labels/LabelStill";
@@ -53,6 +53,11 @@ export type DeckMedia = {
   stills: string[];
   /** The animated posts that are there, by name: `/media/posts/name.mp4`, with a still `name.jpg` beside it. */
   posts?: string[];
+  /**
+   * The frame of the video at each of the moments in `STILL_AT`, in that
+   * order: what stands in a video's place until the video itself plays.
+   */
+  posters?: string[];
   /** The photos that are there, by name: `/media/photos/name.jpg`. */
   photos?: string[];
   /** Whether the printed version is there to download. */
@@ -72,35 +77,58 @@ export const STILL_AT = [0.5, 4.5, 6.5, 8.5, 10.5, 11.5, 13.5, 15.5, 17.5];
  */
 export function Picture({ n = 0, live = true, position = "center" }: { n?: number; live?: boolean; position?: string }) {
   const still = useStill();
-  const { video, stills } = useMedia();
+  const { video, stills, posters } = useMedia();
   const ref = useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = useState(false);
   const moment = STILL_AT[n % STILL_AT.length];
 
   useEffect(() => {
     const film = ref.current;
     if (!film) return;
+    let gone = false;
+    const show = () => {
+      if (!gone) setPlaying(true);
+    };
+    // The video is shown once it draws a frame at its moment, not before: until then it would be a black box.
+    const seeked = () => {
+      if ("requestVideoFrameCallback" in film) film.requestVideoFrameCallback(show);
+      else show();
+    };
     const start = () => {
+      film.addEventListener("seeked", seeked, { once: true });
       film.currentTime = moment;
       void film.play().catch(() => undefined);
     };
     if (film.readyState >= 1) start();
     else film.addEventListener("loadedmetadata", start, { once: true });
-    return () => film.removeEventListener("loadedmetadata", start);
+    return () => {
+      gone = true;
+      film.removeEventListener("loadedmetadata", start);
+      film.removeEventListener("seeked", seeked);
+    };
   }, [moment]);
 
   const image = stills.length ? stills[n % stills.length] : undefined;
   if (video && live && !still) {
+    // The very frame the video starts on stands in its place while it loads, so the video takes over unseen.
+    const first = posters?.length ? posters[n % posters.length] : image;
     return (
-      <video
-        ref={ref}
-        src={video}
-        poster={image}
-        muted
-        loop
-        playsInline
-        className="absolute inset-0 size-full object-cover"
-        style={{ objectPosition: position }}
-      />
+      <>
+        {first && (
+          // eslint-disable-next-line @next/next/no-img-element -- a fixed still, sized by the slide
+          <img src={first} alt="" draggable={false} className="absolute inset-0 size-full object-cover" style={{ objectPosition: position }} />
+        )}
+        <video
+          ref={ref}
+          src={video}
+          preload="auto"
+          muted
+          loop
+          playsInline
+          className="absolute inset-0 size-full object-cover"
+          style={{ objectPosition: position, opacity: playing || !first ? 1 : 0 }}
+        />
+      </>
     );
   }
   if (image) {

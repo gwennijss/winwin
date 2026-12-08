@@ -13,7 +13,6 @@ import * as instagram from "./slides/instagram";
 import * as kleur from "./slides/kleur";
 import * as logo from "./slides/logo";
 import * as making from "./slides/making";
-import * as merkbeeld from "./slides/merkbeeld";
 import * as site from "./slides/site";
 import * as toepassingen from "./slides/toepassingen";
 import * as typografie from "./slides/typografie";
@@ -31,7 +30,6 @@ const components: Record<string, ComponentType> = {
   ...toepassingen.slides,
   ...site.slides,
   ...instagram.slides,
-  ...merkbeeld.slides,
   ...decks.slides,
 };
 

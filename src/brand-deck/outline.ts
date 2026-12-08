@@ -102,8 +102,6 @@ const items: OutlineItem[] = [
   { id: "toep-post-billboard", title: "Post", hide: true, chapter: 7, kind: "full", kern: "Het merk buiten, op een billboard." },
   { id: "toep-instagram", title: "Instagram", chapter: 7, kind: "full", kern: "Het profiel zoals je het op je telefoon ziet: foto en vlak om en om." },
   { id: "toep-linkedin", title: "LinkedIn", chapter: 7, kind: "full", kern: "Het logo loopt door de omslag, een case als post." },
-  { id: "toep-beeld-ruit", title: "Merkbeeld", list: "Merkbeeld, in twee beelden", chapter: 7, kind: "full", kern: "De ruit, veel te groot, met één zin ernaast." },
-  { id: "toep-beeld-venster", title: "Merkbeeld", hide: true, chapter: 7, kind: "full", kern: "Het werk, gezien door de ruit." },
   { id: "toep-deck-1", title: "Presentatie", list: "Presentatie, drie pagina's", chapter: 7, kind: "full", kern: "Een case in een deck: het werk tot de rand, met het tekstvlak en de cijfers eroverheen." },
   { id: "toep-deck-2", title: "Presentatie", hide: true, chapter: 7, kind: "full", kern: "De creators naast elkaar, elk op een blok kleur met het bereik erin." },
   { id: "toep-deck-3", title: "Presentatie", hide: true, chapter: 7, kind: "full", kern: "Eén cijfer zo groot als het vlak toelaat, naast het beeld." },

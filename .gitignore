@@ -58,6 +58,9 @@ next-env.d.ts
 # the animated posts and a still of each: they hold creators' footage
 /public/media/posts/
 
+# the frame each moment of the campaign video starts on, shown until the video plays
+/public/media/posters/
+
 # photos cut from the campaign footage, for the presentation: creators' footage too
 /public/media/photos/
 

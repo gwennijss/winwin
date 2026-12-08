@@ -18,7 +18,14 @@ export function findDeckMedia(): DeckMedia {
   const stills = path.join(media, "stills");
   const posts = path.join(media, "posts");
   const photos = path.join(media, "photos");
+  const posters = path.join(media, "posters");
   return {
+    posters: existsSync(posters)
+      ? readdirSync(posters)
+          .filter((file) => file.endsWith(".jpg"))
+          .sort()
+          .map((file) => `/media/posters/${file}`)
+      : [],
     posts: existsSync(posts)
       ? readdirSync(posts)
           .filter((file) => file.endsWith(".mp4"))

@@ -41,7 +41,8 @@ function PostFilm({ file }: { file: string }) {
     // eslint-disable-next-line @next/next/no-img-element -- a fixed still, sized by the slide
     return <img src={poster} alt="" draggable={false} className="absolute inset-0 size-full object-cover" />;
   }
-  return <video src={`/media/posts/${file}.mp4`} poster={poster} muted loop autoPlay playsInline className="absolute inset-0 size-full object-cover" />;
+  // Live the poster is the video's own first frame, so nothing jumps and nothing is black when it starts.
+  return <video src={`/media/posts/${file}.mp4`} poster={`/media/posts/${file}-start.jpg`} preload="auto" muted loop autoPlay playsInline className="absolute inset-0 size-full object-cover" />;
 }
 
 /** The photo that goes with a post: a moment from the campaign, cut to the same 4:5, with the label on it. Each post has its own, from another creator's video. */
