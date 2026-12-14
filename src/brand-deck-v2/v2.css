@@ -1,0 +1,92 @@
+.ww-viewer .deck-root {
+  --deck-ink: #08070a;
+  --deck-surround: #111014;
+  font-family: var(--font-hanken), sans-serif;
+}
+
+.slide .v2 {
+  --ink: #0b0a0d;
+  --paper: #f3f6ff;
+  --violet: #593cff;
+  --ed: var(--font-edmirose), "Arial Narrow", sans-serif;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--font-hanken), sans-serif;
+  font-weight: 500;
+  font-size: 30px;
+  line-height: 1.12;
+  letter-spacing: -.035em;
+}
+.v2 .plane { position: absolute; inset: 0; overflow: hidden; }
+.v2 .centered { display: grid; place-items: center; }
+.v2 .paper { background: var(--paper); color: var(--ink); }
+.v2 .ink { background: var(--ink); color: var(--paper); }
+/* Printed light. The label keeps its texture as the content moves across it. */
+.v2 .violet {
+  isolation: isolate;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse 90% 102% at 2% -10%, #d2caff 0%, #a494ff80 42%, transparent 85%),
+    radial-gradient(ellipse 95% 115% at 100% 117%, #3712e8 0%, #5134ff88 55%, transparent 90%),
+    linear-gradient(152deg, #8269ff, #654aff 60%, #9d8aff);
+}
+.v2 .violet::before {
+  content: "";
+  z-index: -1;
+  opacity: .8;
+  mix-blend-mode: soft-light;
+}
+.v2 .ed-line { display: block; font-family: var(--ed); font-weight: 400; letter-spacing: -.01em; }
+.v2 .headline { font-family: var(--font-geist-sans), sans-serif; font-weight: 500; letter-spacing: -.064em; line-height: .96; }
+.v2 .caption { font-size: 27px; letter-spacing: -.03em; line-height: 1.15; font-weight: 500; }
+.v2 .light {
+  container-type: size;
+  isolation: isolate;
+  background: linear-gradient(175deg, #ae9bff, #8871ff 42%, #6351cc 98%);
+}
+.v2 .light-core {
+  background: linear-gradient(180deg, #3c21fc 0%, #301adb 49%, #2415aa 100%);
+  border-radius: 17%;
+  position: absolute;
+  inset: 10% 12%;
+  filter: blur(7cqw);
+}
+.v2 .light-wave {
+  position: absolute;
+  inset: 16% 20%;
+  background: linear-gradient(#ac96ff,#7654ff 60%,#5030ff);
+  border-radius: 15%;
+  filter: blur(6cqw);
+  opacity: .14;
+}
+.v2 .texture,
+.v2 .violet::before {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='224' height='224'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.87' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' d='M0 0h224v224H0z'/%3E%3C/svg%3E");
+}
+.v2 .texture {
+  opacity: .36;
+  mix-blend-mode: overlay;
+}
+.v2 .social-ui { font-family: Arial, sans-serif; font-size: 16px; letter-spacing: -.025em; color: #08080b; }
+.v2 .geist { font-family: var(--font-geist-sans), sans-serif; }
+.v2 .micro {
+  font: 500 20px/1.3 var(--font-geist-mono), monospace;
+  text-transform: uppercase;
+  letter-spacing: .01em;
+}
+.v2 .light-notes {
+  position: absolute;
+  inset: 56px 66px;
+  color: var(--ink);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-content: space-between;
+}
+.v2 .light-notes span:nth-child(even) { text-align: right; }
