@@ -66,3 +66,6 @@ next-env.d.ts
 
 # the printed presentation: it holds stills of the campaign footage
 /public/deck/*.pdf
+
+# V2 brand images from Figma: clients' material, not for a public repository
+/public/media/v2/

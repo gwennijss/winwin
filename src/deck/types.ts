@@ -33,6 +33,8 @@ export interface DeckDef {
   slides: SlideDef[];
   /** Images to warm up while the intro plays. */
   preload?: string[];
+  /** Show pause and replay for decks whose scenes support playback control. */
+  motionControls?: boolean;
   /**
    * The opening. `onReveal` mounts the deck underneath while the intro is
    * still on screen, for an intro that uncovers the first page itself.

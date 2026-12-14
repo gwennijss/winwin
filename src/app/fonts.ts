@@ -57,3 +57,15 @@ export const anton = Anton({
   weight: "400",
   variable: "--font-anton",
 });
+
+/**
+ * Edmirose: short, large statements and poster lettering in V2,
+ * in capitals at -1%. A demo download (Typeskets, "for personal use"): a
+ * commercial licence is needed before it goes live. Kept out of git.
+ */
+export const edmirose = localFont({
+  src: "./fonts/Edmirose-Regular.otf",
+  variable: "--font-edmirose",
+  weight: "400",
+  display: "swap",
+});

@@ -28,5 +28,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // Everything but the framework's own files: the gate itself needs its scripts, styles and typefaces.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  // `_vercel` is the platform's own path, for the visitor count; the site serves nothing there.
+  matcher: ["/((?!_next/static|_next/image|_vercel|favicon.ico).*)"],
 };

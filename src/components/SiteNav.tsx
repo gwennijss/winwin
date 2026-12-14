@@ -12,6 +12,7 @@ const LINKS = [
   { href: "/case", label: "Case" },
   { href: "/stats", label: "Stats" },
   { href: "/presentatie", label: "Presentatie" },
+  { href: "/verkenning", label: "Verkenning" },
 ];
 
 /** Switches between the logo animation and the motion system built on it. */
@@ -25,22 +26,29 @@ export function SiteNav() {
   }, [light]);
 
   // The presentation is a screen of its own, with its own controls, and the gate shows nothing yet.
-  if (pathname.startsWith("/presentatie") || pathname.startsWith("/toegang")) return null;
+  if (pathname.startsWith("/presentatie") || pathname.startsWith("/toegang"))
+    return null;
 
   return (
     <nav className="fixed inset-x-0 top-0 z-10 flex gap-5 px-6 py-5 font-mono text-[11px] tracking-wide sm:px-10">
-      {LINKS.map((link) => (
-        <Link
-          key={link.href}
-          href={link.href}
-          aria-current={pathname === link.href ? "page" : undefined}
-          className={`transition-colors hover:text-[rgb(var(--ink))] ${
-            pathname === link.href ? "text-[rgb(var(--ink))]" : "text-[rgb(var(--ink)/0.45)]"
-          }`}
-        >
-          {link.label}
-        </Link>
-      ))}
+      {LINKS.map((link) => {
+        // A section with pages under it stays lit on those pages too.
+        const current =
+          pathname === link.href ||
+          (link.href !== "/" && pathname.startsWith(`${link.href}/`));
+        return (
+          <Link
+            key={link.href}
+            href={link.href}
+            aria-current={current ? "page" : undefined}
+            className={`transition-colors hover:text-[rgb(var(--ink))] ${
+              current ? "text-[rgb(var(--ink))]" : "text-[rgb(var(--ink)/0.45)]"
+            }`}
+          >
+            {link.label}
+          </Link>
+        );
+      })}
       <button
         type="button"
         onClick={() => setLight((now) => !now)}

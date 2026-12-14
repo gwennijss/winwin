@@ -16,6 +16,7 @@ import { BEAT } from "@/components/winwin-logo/timeline";
 
 export const StillContext = createContext(false);
 export const useStill = () => useContext(StillContext);
+export const PausedContext = createContext(false);
 
 /** A number of counts, in seconds. */
 export const counts = (n: number) => n * BEAT;

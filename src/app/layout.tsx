@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Measure } from "@/components/Measure";
 import { SiteNav } from "@/components/SiteNav";
 import { trabat } from "./fonts";
 import "./globals.css";
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col font-sans">
         <SiteNav />
         {children}
+        <Measure />
       </body>
     </html>
   );

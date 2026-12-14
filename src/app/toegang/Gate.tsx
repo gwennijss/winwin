@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
+import { track } from "@vercel/analytics";
 import { enter, type GateState } from "./actions";
 
 const START: GateState = { wrong: false };
@@ -10,6 +11,10 @@ const START: GateState = { wrong: false };
 export function Gate() {
   const [state, action, busy] = useActionState(enter, START);
   const to = useSearchParams().get("naar") ?? "";
+  // Every wrong try is counted: it shows whether the password reaches the people it was sent to.
+  useEffect(() => {
+    if (state.wrong) track("Wachtwoord fout");
+  }, [state]);
   return (
     <form action={action} className="w-full max-w-[420px]">
       <input type="hidden" name="naar" value={to} />

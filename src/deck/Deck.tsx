@@ -13,7 +13,10 @@ import {
   IconFullscreenExit,
   IconGrid,
 } from "./icons";
+import { track } from "@vercel/analytics";
+import { useSlideMeasure } from "./measure";
 import { DeckNavContext } from "./nav";
+import { PausedContext } from "./motion";
 import { STAGE_H, STAGE_W, type DeckDef } from "./types";
 
 type Phase = "boot" | "intro" | "live";
@@ -128,7 +131,17 @@ export function Deck({ deck, initialSlug }: { deck: DeckDef; initialSlug?: strin
   const vp = useViewport();
   const { isFs, canFs } = useFullscreen();
   const progress = usePreload(deck.preload);
-  const reducedMotion = useReducedMotion();
+  const [paused, setPaused] = useState(false);
+  const [replay, setReplay] = useState(0);
+  const reducedMotion = useReducedMotion() && replay === 0;
+  const restart = useCallback(() => {
+    setPaused(false);
+    setReplay((n) => n + 1);
+  }, []);
+  const toggleMotion = useCallback(() => {
+    if (reducedMotion) restart();
+    else setPaused((v) => !v);
+  }, [reducedMotion, restart]);
 
   const slide = slides[index];
   const chapter = chapters[slide.chapter];
@@ -144,6 +157,7 @@ export function Deck({ deck, initialSlug }: { deck: DeckDef; initialSlug?: strin
   /* ── Boot: decide whether the intro plays ── */
   const wantsIntro = useWantsIntro(deck.basePath, !!deck.Intro && startIndex === 0);
   const phase: Phase = wantsIntro === null ? "boot" : wantsIntro && !introDone ? "intro" : "live";
+  useSlideMeasure(deck, index, phase === "live");
 
   const finishIntro = useCallback(() => {
     setIntroDone(true);
@@ -153,6 +167,7 @@ export function Deck({ deck, initialSlug }: { deck: DeckDef; initialSlug?: strin
   /* ── Navigation ── */
   const go = useCallback(
     (to: number) => {
+      setPaused(false);
       setIndex(Math.max(0, Math.min(total - 1, to)));
     },
     [total],
@@ -208,6 +223,11 @@ export function Deck({ deck, initialSlug }: { deck: DeckDef; initialSlug?: strin
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (phase !== "live") return;
+      if (deck.motionControls && !overview) {
+        if (e.key.toLowerCase() === "r") return restart();
+        if (e.key.toLowerCase() === "p") return toggleMotion();
+        if (e.key === "Enter" && e.target instanceof HTMLButtonElement) return;
+      }
       switch (e.key) {
         case "ArrowRight":
         case "ArrowDown":
@@ -251,7 +271,7 @@ export function Deck({ deck, initialSlug }: { deck: DeckDef; initialSlug?: strin
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [phase, overview, next, prev, go, total, toggleFullscreen, leaveBig]);
+  }, [phase, overview, next, prev, go, total, toggleFullscreen, leaveBig, deck.motionControls, restart, toggleMotion]);
 
   /* ── Stage scale ── */
   useEffect(() => {
@@ -280,7 +300,7 @@ export function Deck({ deck, initialSlug }: { deck: DeckDef; initialSlug?: strin
     };
     window.addEventListener("mousemove", show);
     window.addEventListener("touchstart", show, { passive: true });
-    window.addEventListener("keydown", show);
+    if (!deck.motionControls) window.addEventListener("keydown", show);
     return () => {
       window.clearTimeout(t);
       window.removeEventListener("mousemove", show);
@@ -288,7 +308,7 @@ export function Deck({ deck, initialSlug }: { deck: DeckDef; initialSlug?: strin
       window.removeEventListener("keydown", show);
       setChromeVisible(true);
     };
-  }, [immersive]);
+  }, [immersive, deck.motionControls]);
 
   /* ── Swipe ── */
   const touch = useRef<{ x: number; y: number } | null>(null);
@@ -341,7 +361,9 @@ export function Deck({ deck, initialSlug }: { deck: DeckDef; initialSlug?: strin
             exit="out"
           >
             <DeckNavContext.Provider value={goSlug}>
-              <SlideFrame slide={slide} still={reducedMotion} />
+              <PausedContext.Provider value={paused || overview}>
+                <SlideFrame key={replay} slide={slide} still={reducedMotion} />
+              </PausedContext.Provider>
             </DeckNavContext.Provider>
           </motion.div>
         )}
@@ -360,8 +382,23 @@ export function Deck({ deck, initialSlug }: { deck: DeckDef; initialSlug?: strin
     <ChapterProgress deck={deck} index={index} onJump={go} />
   );
 
+  const playback = deck.motionControls && (
+    <>
+      <ChromeButton label={paused || reducedMotion ? "Afspelen (P)" : "Pauzeren (P)"} onClick={toggleMotion}>
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden>
+          <path d={paused || reducedMotion ? "M4 2L15 9L4 16Z" : "M4 3H7V15H4ZM11 3H14V15H11Z"} />
+        </svg>
+      </ChromeButton>
+      <ChromeButton label="Opnieuw afspelen (R)" onClick={restart}>
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
+          <path d="M2.5 2v5H7.5M2.8 7A6.5 6.5 0 1 1 3 12" />
+        </svg>
+      </ChromeButton>
+    </>
+  );
   const actions = (
     <>
+      {playback}
       <ChromeButton label="Overzicht (G)" onClick={() => setOverview(true)}>
         <IconGrid />
         <span className="hidden lg:inline">Overzicht</span>
@@ -370,6 +407,7 @@ export function Deck({ deck, initialSlug }: { deck: DeckDef; initialSlug?: strin
         <a
           href={deck.pdfHref}
           download={deck.pdfFilename}
+          onClick={() => track("PDF gedownload")}
           className="flex h-9 min-w-9 items-center justify-center gap-2 rounded-full px-2.5 text-[13px] text-white/70 no-underline transition-colors hover:bg-white/10 hover:text-white"
           aria-label="Download als PDF"
           title="Download de laatste versie als PDF"
@@ -414,6 +452,7 @@ export function Deck({ deck, initialSlug }: { deck: DeckDef; initialSlug?: strin
               <span className="text-white/45">{deck.title}</span>
             </div>
             <div className="-mr-2 flex items-center">
+              {playback}
               <ChromeButton label="Overzicht" onClick={() => setOverview(true)}>
                 <IconGrid />
               </ChromeButton>
@@ -421,6 +460,7 @@ export function Deck({ deck, initialSlug }: { deck: DeckDef; initialSlug?: strin
                 <a
                   href={deck.pdfHref}
                   download={deck.pdfFilename}
+                  onClick={() => track("PDF gedownload")}
                   aria-label="Download als PDF"
                   className="flex h-9 w-9 items-center justify-center rounded-full text-white/70"
                 >
